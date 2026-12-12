@@ -57,6 +57,8 @@
   no_log: true # the environment holds the database password
   register: raspberry_pi_configurator_jeedom_install
   notify: Reboot
+  # Skip right away when installed: with async, `creates` alone still waits for the first poll
+  when: not raspberry_pi_configurator_jeedom_config.stat.exists
 
 - name: Check that Jeedom uses the password from the vault
   ansible.builtin.command:

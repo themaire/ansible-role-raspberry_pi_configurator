@@ -27,7 +27,8 @@
   loop: "{{ users_admin }}"
   loop_control:
     loop_var: samba_user
-  no_log: false
+    label: "{{ samba_user.name }}"
+  no_log: true # the loop item and the command hold the password in clear
   register: create_user_output
   changed_when: "'Added user' in create_user_output.stdout"
   tags: samba

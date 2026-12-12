@@ -25,7 +25,7 @@
     dest: "/etc/sabnzbd.ini"
     owner: '{{ raspberry_pi_first_admin }}'
     group: '{{ raspberry_pi_first_admin }}'
-    mode: '0644'
+    mode: '0600' # contains API keys and passwords
   notify: Restart SABnzbd
 
 - name: "Configure /etc/default/sabnzbdplus"

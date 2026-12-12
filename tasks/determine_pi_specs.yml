@@ -3,6 +3,7 @@
 - name: "Display gathered facts"
   ansible.builtin.debug:
     var: ansible_facts
+    verbosity: 1  # only shown with -v
   when: ansible_facts is defined
 
 - name: "Load Raspberry Pi specifications"

@@ -75,3 +75,7 @@
   ansible.builtin.command:
     cmd: "hdparm -S {{ raspberry_pi_sda_spindown }} /dev/sda"
   changed_when: true
+
+- name: Remind reboot for config.txt
+  ansible.builtin.debug:
+    msg: "/boot/firmware/config.txt changed: reboot the Pi so the new settings take effect."

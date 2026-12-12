@@ -1,0 +1,55 @@
+---
+# zswap: compressed cache in RAM in front of the existing swap (dphys-swapfile).
+# Pages going to swap are first compressed in RAM; only what does not fit is
+# written to disk. Less disk/SD wear, faster than real swap.
+#
+# Settings are written to /sys at boot by systemd-tmpfiles rather than on the
+# kernel command line: lz4/zstd are kernel modules on Raspberry Pi OS, they are
+# not loaded yet when the command line is read, zswap would fall back to lzo.
+
+- name: Check that the kernel provides zswap
+  ansible.builtin.stat:
+    path: /sys/module/zswap/parameters/enabled
+  register: raspberry_pi_configurator_zswap_sysfs
+
+- name: Check if the swap is already zram (zswap would be useless in front of it)
+  ansible.builtin.command:
+    cmd: cat /proc/swaps
+  register: raspberry_pi_configurator_proc_swaps
+  changed_when: false
+
+- name: Configure zswap at every boot
+  ansible.builtin.copy:
+    dest: /etc/tmpfiles.d/zswap.conf
+    content: |
+      # Managed by Ansible (raspberry_pi_configurator, zswap.yml)
+      w /sys/module/zswap/parameters/compressor       - - - - {{ raspberry_pi_zswap_compressor }}
+      w /sys/module/zswap/parameters/zpool            - - - - {{ raspberry_pi_zswap_zpool }}
+      w /sys/module/zswap/parameters/max_pool_percent - - - - {{ raspberry_pi_zswap_max_pool_percent }}
+      w /sys/module/zswap/parameters/enabled          - - - - Y
+    mode: '0644'
+    owner: root
+    group: root
+  become: true
+  when:
+    - raspberry_pi_configurator_zswap_sysfs.stat.exists
+    - "'zram' not in raspberry_pi_configurator_proc_swaps.stdout"
+  register: raspberry_pi_configurator_zswap_conf
+
+- name: Apply zswap settings now, without waiting for a reboot  # noqa: no-handler
+  ansible.builtin.command:
+    cmd: systemd-tmpfiles --create /etc/tmpfiles.d/zswap.conf
+  become: true
+  changed_when: true
+  when: raspberry_pi_configurator_zswap_conf is changed
+
+- name: Read zswap state
+  ansible.builtin.command:
+    cmd: grep -H . /sys/module/zswap/parameters/enabled /sys/module/zswap/parameters/compressor /sys/module/zswap/parameters/max_pool_percent
+  register: raspberry_pi_configurator_zswap_state
+  changed_when: false
+  when: raspberry_pi_configurator_zswap_sysfs.stat.exists
+
+- name: Show zswap state
+  ansible.builtin.debug:
+    msg: "{{ raspberry_pi_configurator_zswap_state.stdout_lines | default(['zswap not available on this kernel']) }}"

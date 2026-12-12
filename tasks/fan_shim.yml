@@ -1,0 +1,15 @@
+---
+# Pimoroni Fan SHIM: the fan is switched on/off by BCM GPIO 18.
+# We use the firmware's built-in "gpio-fan" overlay: no Python service to install,
+# the kernel turns the fan on above `temp` and off below `temp - hyst`.
+# The SHIM's LED and button are not used.
+- name: Configure Pimoroni Fan SHIM (gpio-fan overlay on GPIO 18)
+  ansible.builtin.blockinfile:
+    path: /boot/firmware/config.txt
+    marker: "# {mark} ANSIBLE MANAGED BLOCK - Pimoroni Fan SHIM"
+    block: |
+      # Fan ON above {{ (raspberry_pi_fan_shim_temp | int / 1000) | int }}°C,
+      # OFF below {{ ((raspberry_pi_fan_shim_temp | int - raspberry_pi_fan_shim_hyst | int) / 1000) | int }}°C
+      dtoverlay=gpio-fan,gpiopin=18,temp={{ raspberry_pi_fan_shim_temp }},hyst={{ raspberry_pi_fan_shim_hyst }}
+  become: true
+  notify: Remind reboot for config.txt

@@ -46,8 +46,9 @@ raspberry_pi_tasks:
     active: "{{ do_optional | default(false) }}"
     tasks:
       - name: install_docker.yml
-        # Docker n'est pas disponible pour les processeurs ARMv6 (Pi 1, Zero, Zero W)
-        active: "{{ ansible_facts.architecture | default('') != 'armv6l' }}"
+        # Docker n'est pas disponible pour les processeurs ARMv6 (Pi 1, Zero, Zero W).
+        # Set `docker: false` on a host to skip it (e.g. a dedicated Jeedom box).
+        active: "{{ (docker | default(true) | bool) and ansible_facts.architecture | default('') != 'armv6l' }}"
       - name: wordpress_compose.yml
         active: false
       - name: install_sabnzbd.yml

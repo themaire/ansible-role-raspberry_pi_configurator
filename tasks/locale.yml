@@ -6,11 +6,12 @@
     name: '{{ raspberry_pi_locale }}'
     state: present
 
-- name: Remove english locale
-  community.general.locale_gen:
-    name: en_GB.UTF-8
-    state: absent
-  when: raspberry_pi_locale != 'en_GB.UTF-8'
+# en_GB.UTF-8 is kept: SSH sessions and the system may still use it
+# - name: Remove english locale
+#   community.general.locale_gen:
+#     name: en_GB.UTF-8
+#     state: absent
+#   when: raspberry_pi_locale != 'en_GB.UTF-8'
 
 - name: Ensure locale environment variables are set
   ansible.builtin.copy:

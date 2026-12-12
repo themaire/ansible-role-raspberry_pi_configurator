@@ -38,7 +38,23 @@
     validate: /usr/sbin/visudo -cf %s # un sudoers invalide bloquerait sudo sur le Pi
   no_log: true
 
-## Mettre plus tard dans un fichier de gestionnaire (handlers)
-# - name: "Disable Pi User"
-#   ansible.builtin.command:
-#     cmd: usermod -L pi
+# Verrouillage du compte par défaut « pi » (raspberry_pi_lock_pi_user, voir defaults).
+# Le compte et /home/pi sont gardés. Pour le réactiver : sudo usermod -U -e '' pi
+- name: "Look for the default pi account"
+  ansible.builtin.getent:
+    database: passwd
+    key: pi
+    fail_key: false
+  when: raspberry_pi_lock_pi_user | bool
+
+- name: "Lock the default pi account (password locked and account expired, which also refuses SSH keys)"
+  ansible.builtin.user:
+    name: pi
+    password_lock: true # usermod -L : plus de connexion par mot de passe
+    expires: 86400 # expiré au 2 janvier 1970 : bloque aussi les clés SSH, que -L seul laisse passer
+  when:
+    - raspberry_pi_lock_pi_user | bool
+    - (ansible_facts.getent_passwd | default({})).get('pi') is not none
+    # Garde-fous : ne jamais couper la branche sur laquelle Ansible est assis
+    - (ansible_user | default('')) != 'pi'
+    - "'pi' not in (users_admin | default([]) | map(attribute='name') | list)"

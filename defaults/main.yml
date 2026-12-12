@@ -85,6 +85,10 @@ raspberry_pi_jeedom_webroot: /var/www/html
 # First admin name:
 raspberry_pi_first_admin: nico
 
+# Lock the default "pi" account (add_user.yml). Skipped automatically when Ansible
+# connects as pi or when pi is one of users_admin. Set to false to keep pi usable.
+raspberry_pi_lock_pi_user: true
+
 # === Regional configuration (uncomment the desired group) ===
 ## France (default)
 raspberry_pi_locale: "fr_FR.UTF-8"

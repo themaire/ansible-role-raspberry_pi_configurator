@@ -18,16 +18,28 @@
     label: "{{ admin_user.name }}"
   no_log: true # l'élément de boucle contient le mot de passe en clair
 
+# La clé publique <nom>.key.pub est cherchée dans le files/ du rôle, puis dans un dossier files/
+# placé à côté du playbook (conseillé : il survit à un « ansible-galaxy install --force »).
+# La boucle ne porte que sur les noms : pas de mot de passe, donc pas besoin de no_log,
+# et une erreur reste lisible.
+- name: "Check that each admin has a public key file"
+  ansible.builtin.assert:
+    that: lookup('file', 'files/' + admin_name + '.key.pub', errors='ignore') | default('', true) | length > 0
+    fail_msg: >-
+      Clé publique introuvable pour {{ admin_name }} : créez files/{{ admin_name }}.key.pub
+      à côté du playbook (ex. cp ~/.ssh/{{ admin_name }}.key.pub files/).
+    quiet: true
+  loop: "{{ users_admin | map(attribute='name') | list }}"
+  loop_control:
+    loop_var: admin_name
+
 - name: "Add Authorized Keys"
   ansible.posix.authorized_key:
-    user: "{{ admin_user.name }}"
-    key: "{{ lookup('file', 'files/' + admin_user.name + '.key.pub') }}"
-  loop: "{{ users_admin }}"
+    user: "{{ admin_name }}"
+    key: "{{ lookup('file', 'files/' + admin_name + '.key.pub') }}"
+  loop: "{{ users_admin | map(attribute='name') | list }}"
   loop_control:
-    loop_var: admin_user
-    label: "{{ admin_user.name }}"
-#    - "{{ users_no_admin }}"
-  no_log: true
+    loop_var: admin_name
 
 - name: "Allow Admin Users to Sudo Without a Password"
   ansible.builtin.lineinfile:

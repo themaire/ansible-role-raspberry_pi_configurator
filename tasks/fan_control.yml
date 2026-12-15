@@ -10,4 +10,5 @@
       dtparam=fan_temp0=38000,fan_temp1=60000,fan_temp2=70000
       dtparam=fan_speed0=33,fan_speed1=50,fan_speed2=100
   become: true
-  when: pi_specs.gpio_fan > 0
+  # Modèle inconnu (pi_specs absent) ou sans broche ventilateur (gpio_fan: 0) : tâche sautée
+  when: pi_specs is defined and pi_specs.gpio_fan | default(0) | int > 0

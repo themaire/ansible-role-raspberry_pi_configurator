@@ -18,7 +18,8 @@
 
 - name: "Set Raspberry Pi model fact"
   ansible.builtin.set_fact:
-    pi_model: "{{ pi_model_output.stdout | regex_replace(' Rev.*', '') }}"
+    # /proc/device-tree/model se termine par un caractère NUL : on l'enlève avec le " Rev x.y"
+    pi_model: "{{ pi_model_output.stdout | regex_replace('\\x00', '') | regex_replace(' Rev.*$', '') | trim }}"
 
 - name: "Debug Raspberry Pi model"
   ansible.builtin.debug:
@@ -33,9 +34,19 @@
   loop: "{{ raspberry_pi_specs.raspberry_pi_models }}"
   loop_control:
     loop_var: raspberry_pi_spec
-  when: pi_model in raspberry_pi_spec.modele
+  # Comparaison exacte : avec "in", un Pi 3 Model B correspondait aussi à "Pi 3 Model B Plus"
+  when: pi_model == raspberry_pi_spec.modele
+
+- name: "Unknown Raspberry Pi model"
+  ansible.builtin.debug:
+    msg:
+      - "ATTENTION : le modèle '{{ pi_model }}' n'est pas dans files/raspberry_pi_specs.yml."
+      - "Les tâches qui dépendent du modèle (ventilateur, paquets...) seront sautées."
+      - "Ajoutez-le à la liste avec exactement ce nom pour qu'il soit reconnu."
+  when: pi_specs is not defined
 
 # show the determined pi_specs
 - name: "Raspberry Pi's informations found (pi_specs variable)"
   ansible.builtin.debug:
     var: pi_specs
+  when: pi_specs is defined

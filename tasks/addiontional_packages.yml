@@ -24,7 +24,9 @@
   changed_when: false
   failed_when: raspberry_pi_eeprom_check.rc not in [0, 1]
   become: true
-  when: pi_specs.nick is defined and pi_specs.nick | int >= 4
+  # nick vaut 4, 400, 5... ou "CM4" : on retire le "CM" (Compute Module) avant la conversion en
+  # nombre, sinon "CM4" | int donne 0 et le CM4 était pris pour un vieux Pi.
+  when: pi_specs.nick is defined and (pi_specs.nick | string | regex_replace('^CM', '') | int) >= 4
 
 - name: Apply bootloader update if Pi 4 or newer (effective after reboot)
   ansible.builtin.command:

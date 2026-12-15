@@ -20,6 +20,9 @@ Ce rôle permet d’automatiser la configuration initiale d’un Raspberry Pi 
 
 - Raspberry Pi OS installé et accessible en SSH
 - Ansible ≥ 2.9 sur la machine de contrôle
+- Le paquet Python `passlib` à côté d'Ansible, pour chiffrer les mots de passe des utilisateurs
+  (`pipx inject ansible passlib` si Ansible est installé avec pipx, sinon `pip install passlib`).
+  Sans lui, « Create Admin User Accounts » échoue avec une erreur masquée par `no_log`.
 - Clé SSH pour l’utilisateur cible
 
 ## Astuces et bonnes pratiques
@@ -148,6 +151,9 @@ This role automates the initial configuration of a Raspberry Pi: package install
 
 - Raspberry Pi OS installed and accessible via SSH
 - Ansible ≥ 2.9 on the control machine
+- The `passlib` Python package next to Ansible, to hash user passwords
+  (`pipx inject ansible passlib` if Ansible was installed with pipx, otherwise `pip install passlib`).
+  Without it, "Create Admin User Accounts" fails with an error hidden by `no_log`.
 - SSH key for the target user
 
 ## Tips and Best Practices

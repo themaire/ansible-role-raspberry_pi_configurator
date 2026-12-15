@@ -10,6 +10,9 @@
 # arm64 : Utilisé pour les architectures ARM 64 bits.
 # Les Raspberry Pi 5, 4, 400 et Compute Module 4 utilisent cette architecture.
 
+# "modele" doit être écrit exactement comme dans /proc/device-tree/model, sans le " Rev x.y"
+# final (ex. "Raspberry Pi 3 Model B Plus Rev 1.3" -> "Raspberry Pi 3 Model B Plus").
+# La comparaison est exacte : "B+" ou "A+" ne correspondraient jamais.
 raspberry_pi_models:
   - modele: Raspberry Pi 5 Model B
     nick: 5
@@ -43,7 +46,7 @@ raspberry_pi_models:
     gpu: Broadcom VideoCore VI
     gpio_fan: 0
 
-  - modele: Raspberry Pi 3 Model B+
+  - modele: Raspberry Pi 3 Model B Plus
     nick: 3+
     cpu: 1.4 GHz quad-core ARM Cortex-A53
     architecture: armhf
@@ -51,7 +54,7 @@ raspberry_pi_models:
     gpu: Broadcom VideoCore IV
     gpio_fan: 0
 
-  - modele: Raspberry Pi 3 Model A+
+  - modele: Raspberry Pi 3 Model A Plus
     nick: 3A+
     cpu: 1.4 GHz quad-core ARM Cortex-A53
     architecture: armhf
@@ -67,19 +70,20 @@ raspberry_pi_models:
     gpu: Broadcom VideoCore IV
     gpio_fan: 0
 
-  - modele: Raspberry Pi 2 Model B V1.2
-    nick: 2 V1.2
-    cpu: 900 MHz quad-core ARM Cortex-A53
+  # V1.1 (Cortex-A7, armv7l) et V1.2 (Cortex-A53) portent le même nom : seule la "Rev" les distingue
+  - modele: Raspberry Pi 2 Model B
+    nick: 2
+    cpu: 900 MHz quad-core ARM Cortex-A7 (V1.1) / Cortex-A53 (V1.2)
     architecture: armhf
     ram: 1 GB
     gpu: Broadcom VideoCore IV
     gpio_fan: 0
 
-  - modele: Raspberry Pi 2 Model B V1.1
-    nick: 2 V1.1
-    cpu: 900 MHz quad-core ARM Cortex-A7
-    architecture: armv7l
-    ram: 1 GB
+  - modele: Raspberry Pi Zero 2 W
+    nick: zero 2 W
+    cpu: 1 GHz quad-core ARM Cortex-A53
+    architecture: arm64
+    ram: 512 MB
     gpu: Broadcom VideoCore IV
     gpio_fan: 0
 
@@ -99,6 +103,14 @@ raspberry_pi_models:
     gpu: Broadcom VideoCore IV
     gpio_fan: 0
 
+  - modele: Raspberry Pi Model B Plus
+    nick: 1+
+    cpu: 700 MHz single-core ARM1176JZF-S
+    architecture: armv6l
+    ram: 512 MB
+    gpu: Broadcom VideoCore IV
+    gpio_fan: 0
+
   - modele: Raspberry Pi Model B
     nick: 1
     cpu: 700 MHz single-core ARM1176JZF-S
@@ -107,7 +119,7 @@ raspberry_pi_models:
     gpu: Broadcom VideoCore IV
     gpio_fan: 0
 
-  - modele: Raspberry Pi A+
+  - modele: Raspberry Pi Model A Plus
     nick: A+
     cpu: 700 MHz single-core ARM1176JZF-S
     architecture: armv6l
@@ -115,7 +127,7 @@ raspberry_pi_models:
     gpu: Broadcom VideoCore IV
     gpio_fan: 0
 
-  - modele: Raspberry Pi A
+  - modele: Raspberry Pi Model A
     nick: A
     cpu: 700 MHz single-core ARM1176JZF-S
     architecture: armv6l
